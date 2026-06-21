@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Lesiones Deportivas - Yeison García</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #05070a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #app-frame {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background: #0a0e17;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0,230,118,0.1);
+        }
+        @media (min-width: 450px) {
+            #app-frame { border-radius: 40px; height: 90vh; }
+        }
+        .screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+            background: #0a0e17;
+            padding-bottom: 80px;
+        }
+        .screen.hidden { transform: translateX(100%); opacity: 0; pointer-events: none; }
+        .screen.hidden-left { transform: translateX(-30%); opacity: 0; pointer-events: none; }
+
+        /* Status Bar */
+        .status-bar {
+            position: sticky; top: 0; z-index: 100;
+            height: 44px; background: rgba(10,14,23,0.95);
+            backdrop-filter: blur(20px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 20px; font-size: 15px; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 2px;
+        }
+        .status-bar .time { color: #00e676; font-variant-numeric: tabular-nums; }
+
+        /* HOME SCREEN */
+        #screen-home {
+            background: linear-gradient(180deg, #0a0e17 0%, #0d1b2a 100%);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 0; overflow: hidden;
+        }
+        .home-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1552674605-5d226f5bf74c?w=800&q=80') center/cover;
+            opacity: 0.2; filter: blur(1px);
+        }
+        .home-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(10,14,23,0.2) 0%, rgba(10,14,23,0.85) 50%, #0a0e17 100%);
+        }
+        .home-content {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
+            padding-top: 80px; width: 100%; height: 100%;
+        }
+
+        /* WELCOME ANIMATION */
+        .welcome-container {
+            text-align: center;
+            margin-bottom: 10px;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .welcome-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00e676;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: welcomeFade 3s ease-in-out infinite;
+        }
+        .welcome-main {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 6px;
+            opacity: 0;
+            animation: welcomeFade 3s ease-in-out 0.5s infinite;
+            text-shadow: 0 0 30px rgba(0,230,118,0.3);
+        }
+        .welcome-slash {
+            color: #00e676;
+            font-weight: 300;
+        }
+        @keyframes welcomeFade {
+            0% { opacity: 0; transform: translateY(15px); filter: blur(4px); }
+            20% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            80% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: translateY(-15px); filter: blur(4px); }
+        }
+
+        /* Animated particles */
+        .particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #00e676;
+            border-radius: 50%;
+            opacity: 0;
+            animation: particleFloat 4s ease-in-out infinite;
+        }
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { opacity: 0; transform: translateY(-20px) scale(1); }
+        }
+
+        /* Glow ring */
+        .glow-ring {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            border: 2px solid rgba(0,230,118,0.15);
+            position: absolute;
+            top: 180px;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+        .glow-ring:nth-child(2) {
+            width: 240px; height: 240px;
+            border-color: rgba(0,230,118,0.08);
+            animation-delay: 0.5s;
+        }
+        .glow-ring:nth-child(3) {
+            width: 280px; height: 280px;
+            border-color: rgba(0,230,118,0.04);
+            animation-delay: 1s;
+        }
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .home-icon {
+            font-size: 70px; margin-bottom: 15px;
+            filter: drop-shadow(0 0 25px rgba(0,230,118,0.5));
+            animation: iconBounce 2s ease-in-out infinite;
+            z-index: 2;
+        }
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .home-title {
+            font-size: 38px; font-weight: 900;
+            text-align: center; line-height: 1.05;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+            z-index: 2;
+        }
+        .home-title span { color: #00e676; }
+        .home-subtitle {
+            font-size: 15px; color: #8b9bb4; margin-top: 10px;
+            font-weight: 400; letter-spacing: 1px;
+            z-index: 2;
+        }
+        .home-line {
+            width: 80px; height: 3px;
+            background: linear-gradient(90deg, transparent, #00e676, transparent);
+            margin: 18px 0;
+            z-index: 2;
+        }
+        .date-card {
+            background: rgba(20, 27, 45, 0.7);
+            border: 1px solid rgba(0,230,118,0.15);
+            border-radius: 20px; padding: 16px 36px;
+            text-align: center; margin: 8px 0 25px;
+            backdrop-filter: blur(10px);
+            z-index: 2;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .date-card:hover { transform: scale(1.02); border-color: rgba(0,230,118,0.4); }
+        .date-day { font-size: 11px; color: #00e676; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; }
+        .date-full { font-size: 14px; color: #fff; margin-top: 5px; font-weight: 500; }
+        .btn-enter {
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: #0a0e17; border: none;
+            padding: 18px 50px; border-radius: 30px;
+            font-size: 16px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 8px 35px rgba(0,230,118,0.35);
+            transition: all 0.3s;
+            z-index: 2;
+            letter-spacing: 1px;
+        }
+        .btn-enter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 45px rgba(0,230,118,0.5);
+        }
+        .btn-enter:active { transform: scale(0.96) translateY(0); }
+        .btn-enter svg { width: 20px; height: 20px; }
+        .home-desc {
+            margin-top: 25px; text-align: center;
+            color: #5a6a7a; font-size: 12px; line-height: 1.7;
+            z-index: 2;
+        }
+        .home-creator {
+            position: absolute; bottom: 20px;
+            font-size: 10px; color: #2a3a4c; text-align: center;
+            z-index: 2;
+        }
+
+        /* MENU SCREEN */
+        .menu-header {
+            padding: 20px 24px 10px;
+        }
+        .menu-header h1 { font-size: 28px; font-weight: 800; }
+        .menu-header p { color: #8b9bb4; font-size: 15px; margin-top: 4px; }
+        .menu-line {
+            width: 60px; height: 3px; background: #00e676;
+            border-radius: 2px; margin: 12px 0 0 24px;
+        }
+        .category-list { padding: 15px 20px; display: flex; flex-direction: column; gap: 14px; }
+        .cat-card {
+            background: #141b2d; border-radius: 18px;
+            padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+            border: 1px solid rgba(255,255,255,0.04);
+            cursor: pointer; transition: all 0.2s;
+            position: relative; overflow: hidden;
+        }
+        .cat-card:active { transform: scale(0.98); background: #1a2340; }
+        .cat-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; border-radius: 18px 0 0 18px;
+        }
+        .cat-icon {
+            width: 50px; height: 50px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; flex-shrink: 0;
+            background: rgba(255,255,255,0.05);
+        }
+        .cat-info { flex: 1; }
+        .cat-title { font-size: 16px; font-weight: 700; color: #fff; }
+        .cat-desc { font-size: 13px; color: #8b9bb4; margin-top: 3px; }
+        .cat-arrow { color: #5a6a7a; font-size: 18px; }
+
+        /* LESSON SCREEN */
+        .lesson-header-img {
+            width: 100%; height: 200px; object-fit: cover;
+            border-radius: 0 0 24px 24px;
+        }
+        .lesson-content { padding: 20px 24px; }
+        .lesson-content h2 {
+            font-size: 26px; font-weight: 800; margin-bottom: 4px;
+        }
+        .lesson-line {
+            width: 50px; height: 3px; border-radius: 2px; margin-bottom: 20px;
+        }
+        .section-card {
+            background: #141b2d; border-radius: 16px; padding: 18px 20px;
+            margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.04);
+        }
+        .section-card h3 {
+            font-size: 16px; font-weight: 700; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-card p, .section-card li {
+            font-size: 14px; color: #b0bec5; line-height: 1.7;
+        }
+        .section-card ul { list-style: none; padding: 0; }
+        .section-card li { padding: 4px 0; padding-left: 4px; }
+        .do-card { background: rgba(0,230,118,0.08); border-color: rgba(0,230,118,0.15); }
+        .do-card h3 { color: #00e676; }
+        .do-card li { color: #69f0ae; }
+        .dont-card { background: rgba(255,82,82,0.08); border-color: rgba(255,82,82,0.15); }
+        .dont-card h3 { color: #ff5252; }
+        .dont-card li { color: #ff8a80; }
+
+        /* IMAGES GRID IN LESSON */
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .image-grid img {
+            width: 100%; height: 120px; object-fit: cover;
+            border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .image-grid.single {
+            grid-template-columns: 1fr;
+        }
+        .image-grid.single img {
+            height: 180px;
+        }
+
+        /* VIDEO PLAYER */
+        .video-player {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 15px 0;
+            background: #0a0e17;
+            border: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+        }
+        .video-player video {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+        .video-label {
+            position: absolute;
+            top: 10px; left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #00e676;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            z-index: 5;
+        }
+        .video-instruction {
+            background: rgba(0,230,118,0.05);
+            border: 1px dashed rgba(0,230,118,0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        .video-instruction p {
+            color: #8b9bb4;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .video-instruction code {
+            color: #00e676;
+            background: rgba(0,230,118,0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        /* LEGAL SCREEN */
+        .legal-header {
+            padding: 20px 24px 10px;
+        }
+        .legal-header h1 { font-size: 26px; font-weight: 800; }
+        .legal-header p { color: #8b9bb4; font-size: 14px; margin-top: 4px; }
+        .legal-line {
+            width: 60px; height: 3px; background: #00e676;
+            border-radius: 2px; margin: 12px 0 0 24px;
+        }
+        .legal-content { padding: 15px 24px 30px; }
+        .legal-card {
+            background: #141b2d; border-radius: 16px; padding: 18px 20px;
+            margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.04);
+        }
+        .legal-card h3 {
+            font-size: 15px; font-weight: 700; margin-bottom: 10px;
+            color: #00e676;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .legal-card p, .legal-card li {
+            font-size: 13px; color: #b0bec5; line-height: 1.7;
+        }
+        .legal-card ul { list-style: none; padding: 0; margin-top: 8px; }
+        .legal-card li { padding: 3px 0; padding-left: 16px; position: relative; }
+        .legal-card li::before {
+            content: '•'; color: #00e676; position: absolute; left: 0;
+        }
+        .legal-card .highlight {
+            background: rgba(255,171,0,0.1);
+            border-left: 3px solid #ffab00;
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+            font-size: 13px;
+            color: #ffd54f;
+        }
+        .legal-footer-text {
+            text-align: center;
+            font-size: 11px;
+            color: #3a4a5c;
+            padding: 10px 0 30px;
+        }
+        .legal-btn {
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: #0a0e17;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 10px;
+            box-shadow: 0 4px 20px rgba(0,230,118,0.3);
+            transition: all 0.3s;
+        }
+        .legal-btn:active { transform: scale(0.96); }
+
+        /* NAV BAR */
+        .nav-bar {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 70px; background: rgba(10,14,23,0.98);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 100; padding-bottom: 10px;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; cursor: pointer; padding: 8px 12px;
+            color: #5a6a7a; transition: color 0.2s;
+            font-size: 10px; font-weight: 600;
+        }
+        .nav-item.active { color: #00e676; }
+        .nav-item span:first-child { font-size: 20px; }
+
+        /* Back button */
+        .back-btn {
+            position: absolute; top: 52px; left: 16px; z-index: 50;
+            width: 40px; height: 40px; border-radius: 12px;
+            background: rgba(20,27,45,0.9); border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 20px; cursor: pointer; backdrop-filter: blur(10px);
+        }
+
+        /* Scrollbar hide */
+        .screen::-webkit-scrollbar { display: none; }
+        .screen { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.5s ease forwards; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+
+<!-- STATUS BAR -->
+<div class="status-bar" id="statusBar">
+    <span class="time" id="clock">12:00:00 PM</span>
+</div>
+
+<!-- ==================== SCREEN: HOME ==================== -->
+<div class="screen" id="screen-home">
+    <div class="home-bg"></div>
+    <div class="home-overlay"></div>
+    <div class="particles" id="particles"></div>
+    <div class="glow-ring"></div>
+    <div class="glow-ring"></div>
+    <div class="glow-ring"></div>
+    <div class="home-content">
+        <div class="welcome-container">
+            <div class="welcome-text">Bienvenidos</div>
+            <div class="welcome-main">Estudiantes <span class="welcome-slash">/</span> Profesores</div>
+        </div>
+        <div class="home-icon">🏃</div>
+        <h1 class="home-title">LESIONES<br><span>DEPORTIVAS</span></h1>
+        <p class="home-subtitle">Biomecánica & Fisioterapia</p>
+        <div class="home-line"></div>
+        <div class="date-card">
+            <div class="date-day" id="homeDay">VIERNES</div>
+            <div class="date-full" id="homeDate">19 de junio de 2026</div>
+        </div>
+        <button class="btn-enter" onclick="goTo('menu')">
+            ENTRAR A LA APP
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+        <p class="home-desc">Aprende sobre lesiones, prevención<br>y recuperación deportiva</p>
+        <div class="home-creator">Creado por Yeison García<br>© 2026</div>
+    </div>
+</div>
+
+<!-- ==================== SCREEN: MENU ==================== -->
+<div class="screen hidden" id="screen-menu">
+    <div class="menu-header">
+        <h1>¡Bienvenido!</h1>
+        <p>Selecciona una lección</p>
+    </div>
+    <div class="menu-line"></div>
+    <div class="category-list" id="categoryList"></div>
+    <div style="text-align:center; padding: 20px; font-size: 11px; color: #3a4a5c;">by Yeison García</div>
+</div>
+
+<!-- ==================== SCREEN: LESSON ==================== -->
+<div class="screen hidden" id="screen-lesson">
+    <div class="back-btn" onclick="goTo('menu')">←</div>
+    <img class="lesson-header-img" id="lessonImg" src="" alt="">
+    <div class="lesson-content" id="lessonContent"></div>
+</div>
+
+<!-- ==================== SCREEN: LEGAL ==================== -->
+<div class="screen hidden" id="screen-legal">
+    <div class="back-btn" onclick="goTo('menu')">←</div>
+    <div class="legal-header">
+        <h1>⚖️ Aviso Legal</h1>
+        <p>Términos, privacidad y disclaimer médico</p>
+    </div>
+    <div class="legal-line"></div>
+    <div class="legal-content">
+        <div class="legal-card animate-in">
+            <h3>🩺 Disclaimer Médico</h3>
+            <div class="highlight">
+                <strong>Esta aplicación tiene fines exclusivamente educativos e informativos.</strong>
+            </div>
+            <p>El contenido aquí presentado <strong>no sustituye el diagnóstico, tratamiento o consejo médico profesional</strong>. Ante cualquier dolor, lesión o síntoma, consulte siempre a un médico, fisioterapeuta o profesional de la salud deportiva calificado.</p>
+            <ul>
+                <li>No se recomienda automedicarse basándose en esta información.</li>
+                <li>La aplicación no se hace responsable de lesiones derivadas de la aplicación incorrecta de los contenidos.</li>
+                <li>En caso de emergencia, acuda al servicio de urgencias más cercano.</li>
+            </ul>
+        </div>
+
+        <div class="legal-card animate-in" style="animation-delay:0.1s">
+            <h3>📋 Términos de Uso</h3>
+            <p>Al utilizar esta aplicación, usted acepta los siguientes términos:</p>
+            <ul>
+                <li>El contenido es propiedad intelectual de Yeison García.</li>
+                <li>Queda prohibida la reproducción total o parcial sin autorización expresa.</li>
+                <li>La app se proporciona "tal cual", sin garantías de exactitud absoluta.</li>
+                <li>Nos reservamos el derecho de modificar el contenido sin previo aviso.</li>
+                <li>El uso indebido de la información es responsabilidad exclusiva del usuario.</li>
+            </ul>
+        </div>
+
+        <div class="legal-card animate-in" style="animation-delay:0.2s">
+            <h3>🔒 Política de Privacidad</h3>
+            <p>Respetamos su privacidad:</p>
+            <ul>
+                <li>Esta aplicación <strong>no recopila datos personales</strong> de los usuarios.</li>
+                <li>No se requiere registro ni inicio de sesión.</li>
+                <li>No se utilizan cookies de seguimiento de terceros.</li>
+                <li>Las imágenes y videos se cargan desde fuentes externas (Unsplash).</li>
+                <li>La información se almacena localmente en su dispositivo.</li>
+            </ul>
+        </div>
+
+        <div class="legal-card animate-in" style="animation-delay:0.3s">
+            <h3>©️ Derechos de Autor</h3>
+            <p><strong>Lesiones Deportivas - App Educativa</strong></p>
+            <p>Creado por: <strong>Yeison García</strong></p>
+            <p>Año: <strong>2026</strong></p>
+            <p>Asignatura: Biomecánica & Fisioterapia</p>
+            <p>Todo el contenido textual, estructural y gráfico es obra original protegida por derechos de autor. Las imágenes de stock pertenecen a sus respectivos autores bajo licencia Unsplash.</p>
+        </div>
+
+        <div class="legal-card animate-in" style="animation-delay:0.4s">
+            <h3>📚 Fuentes y Referencias</h3>
+            <p>El contenido médico-deportivo se basa en:</p>
+            <ul>
+                <li>Protocolos RICE / PRICE de primeros auxilios deportivos.</li>
+                <li>Guías de la American College of Sports Medicine (ACSM).</li>
+                <li>Literatura de fisioterapia deportiva y biomecánica.</li>
+                <li>Clasificación estándar de lesiones musculares y articulares.</li>
+            </ul>
+        </div>
+
+        <button class="legal-btn" onclick="goTo('menu')">Entendido, volver al menú</button>
+        <div class="legal-footer-text">
+            Última actualización: Junio 2026<br>
+            Versión 1.0
+        </div>
+    </div>
+</div>
+
+<!-- NAV BAR -->
+<div class="nav-bar" id="navBar" style="display:none;">
+    <div class="nav-item" onclick="goTo('home')" id="nav-home"><span>🏠</span>Inicio</div>
+    <div class="nav-item active" onclick="goTo('menu')" id="nav-menu"><span>📚</span>Lecciones</div>
+    <div class="nav-item" onclick="goTo('legal')" id="nav-legal"><span>⚖️</span>Legal</div>
+    <div class="nav-item" onclick="goTo('home')" id="nav-profile"><span>👤</span>Perfil</div>
+</div>
+
+</div>
+
+<script>
+// ===== PARTICLES =====
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 15; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 4 + 's';
+        p.style.animationDuration = (3 + Math.random() * 3) + 's';
+        p.style.width = (2 + Math.random() * 4) + 'px';
+        p.style.height = p.style.width;
+        container.appendChild(p);
+    }
+}
+createParticles();
+
+// ===== DATA: LECCIONES COMPLETAS =====
+const lessons = {
+    desgarres: {
+        title: "Desgarres Musculares",
+        color: "#ff5252",
+        img: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80",
+        images: [
+            "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&q=80",
+            "https://images.unsplash.com/photo-1597452485669-2c7bb5fef90d?w=400&q=80",
+            "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80"
+        ],
+        video: "video.mp4",
+        videoLabel: "Video: Desgarres Musculares",
+        sections: [
+            { type: "normal", title: "¿Qué es?", icon: "💪",
+              text: "Un desgarro muscular es la ruptura parcial o total de las fibras musculares, causada por una tensión excesiva, movimiento brusco o fatiga acumulada. Es una de las lesiones más frecuentes en deportistas." },
+            { type: "normal", title: "Grados de severidad", icon: "📊",
+              text: "<strong>Grado I (Leve):</strong> Microdesgarros sin pérdida funcional significativa. Dolor leve.<br><br><strong>Grado II (Moderado):</strong> Rotura parcial de fibras. Dolor agudo, hematoma, limitación de movimiento.<br><br><strong>Grado III (Grave):</strong> Rotura total del músculo. Dolor severo, incapacidad de movimiento, posible deformidad visible." },
+            { type: "do", title: "✅ Qué HACER", icon: "",
+              items: ["Aplicar hielo las primeras 48-72 horas (15-20 min cada 2-3h)", "Método PRICE: Proteger, Descansar, Hielo, Comprimir, Elevar", "Reposo relativo del músculo lesionado", "Consultar a un fisioterapeuta para vendaje neuromuscular (kinesiotaping)", "En fase de recuperación: estiramientos suaves y ejercicios de readaptación progresiva"] },
+            { type: "dont", title: "❌ Qué NO HACER", icon: "",
+              items: ["Aplicar calor en las primeras 72 horas (aumenta la inflamación)", "Forzar el músculo o continuar entrenando con dolor", "Masaje profundo en fase aguda", "Autodiagnosticar sin valoración médica", "Saltar las fases de rehabilitación"] },
+            { type: "normal", title: "Fases de recuperación", icon: "🔄",
+              text: "<strong>Fase aguda (días 1-5):</strong> Frío, masaje de drenaje, kinesiotaping, reposo.<br><br><strong>Inicio recuperación (días 6-10):</strong> Calor, movilización activa, masaje circulatorio.<br><br><strong>Recuperación parcial (días 11-20):</strong> Estiramientos suaves, ejercicios en carga, vendaje compresivo.<br><br><strong>Recuperación total (día 20+):</strong> Ejercicios intensos, entrenamiento excéntrico, masaje transverso profundo." },
+            { type: "normal", title: "Prevención", icon: "🛡️",
+              text: "Calentamiento adecuado antes del ejercicio, estiramientos regulares, hidratación constante, progresión gradual en la carga de entrenamiento, y descanso suficiente entre sesiones." }
+        ]
+    },
+    esguinces: {
+        title: "Esguinces de Tobillo",
+        color: "#448aff",
+        img: "https://images.unsplash.com/photo-1434682881908-b43d0467b798?w=800&q=80",
+        images: [
+            "https://images.unsplash.com/photo-1434682881908-b43d0467b798?w=400&q=80",
+            "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80"
+        ],
+        video: "video.mp4",
+        videoLabel: "Video: Esguinces",
+        sections: [
+            { type: "normal", title: "¿Qué es?", icon: "🦶",
+              text: "El esguince de tobillo es una lesión de los ligamentos que unen los huesos del tobillo, generalmente causada por un torcedura o movimiento brusco. Es la lesión más común en deportes como fútbol, baloncesto y running." },
+            { type: "normal", title: "Grados de esguince", icon: "📊",
+              text: "<strong>Grado I:</strong> Distensión ligamentosa leve. Ligero dolor e hinchazón. Recuperación: 1-2 semanas.<br><br><strong>Grado II:</strong> Rotura parcial del ligamento. Dolor moderado, hinchazón notable, dificultad para apoyar. Recuperación: 3-6 semanas.<br><br><strong>Grado III:</strong> Rotura completa del ligamento. Dolor intenso, hinchazón severa, inestabilidad articular. Puede requerir cirugía. Recuperación: 3-6 meses." },
+            { type: "do", title: "✅ Qué HACER", icon: "",
+              items: ["Aplicar hielo inmediatamente (20 min cada 2-3h las primeras 48h)", "Elevar la pierna para reducir edema", "Usar vendaje compresivo o tobillera", "Inmovilización parcial con férula si es necesario", "Rehabilitación con ejercicios propioceptivos para evitar recaídas"] },
+            { type: "dont", title: "❌ Qué NO HACER", icon: "",
+              items: ["Caminar o apoyar peso sobre el tobillo lesionado", "Aplicar calor en las primeras 48 horas", "Retirar el vendaje o tobillera antes de tiempo", "Ignorar un esguince 'leve' (puede cronificarse)", "Volver al deporte sin rehabilitación completa"] },
+            { type: "normal", title: "Rehabilitación", icon: "🏥",
+              text: "La fisioterapia incluye: movilización articular pasiva, fortalecimiento de peroneos y gemelos, ejercicios propioceptivos (plataformas inestables), y readaptación funcional al deporte específico." },
+            { type: "normal", title: "Prevención", icon: "🛡️",
+              text: "Uso de calzado adecuado, tobilleras preventivas en deportes de riesgo, fortalecimiento de tobillo, ejercicios de equilibrio y propiocepción, y calentamiento específico antes de la actividad." }
+        ]
+    },
+    tendinitis: {
+        title: "Tendinitis (Codo de Tenista)",
+        color: "#ffab00",
+        img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80",
+        images: [
+            "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80",
+            "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&q=80"
+        ],
+        video: "video.mp4",
+        videoLabel: "Video: Tendinitis",
+        sections: [
+            { type: "normal", title: "¿Qué es?", icon: "🦾",
+              text: "La epicondilitis lateral (codo de tenista) es una inflamación de los tendones extensores del codo, causada por movimientos repetitivos de la muñeca y antebrazo. Afecta a deportistas de raqueta, pero también a trabajadores manuales." },
+            { type: "normal", title: "Síntomas", icon: "⚡",
+              text: "Dolor en la parte externa del codo que irradia al antebrazo, debilidad al agarrar objetos, dolor al extender la muñeca contra resistencia, y molestias que empeoran con movimientos repetitivos." },
+            { type: "do", title: "✅ Qué HACER", icon: "",
+              items: ["Descanso de las actividades que causan dolor", "Aplicar hielo 15 min, 3-4 veces al día", "Usar brazalete epicondilar para reducir tensión", "Analgésicos como ibuprofeno o paracetamol", "Fisioterapia: ejercicios excéntricos de fortalecimiento", "Técnicas de terapia manual y electroestimulación (TENS)"] },
+            { type: "dont", title: "❌ Qué NO HACER", icon: "",
+              items: ["Continuar con la actividad que causó la lesión", "Levantar peso con la muñeca extendida", "Ignorar el dolor ('se me pasará solo')", "Aplicar calor en fase aguda", "Autoinyectarse corticoides sin supervisión médica"] },
+            { type: "normal", title: "Tratamientos avanzados", icon: "🔬",
+              text: "Si el tratamiento conservador no funciona tras 6-12 meses, existen opciones como: infiltraciones de plasma rico en plaquetas (PRP), terapia de ondas de choque, punción seca guiada por ecografía, o cirugía artroscópica en casos severos." },
+            { type: "normal", title: "Prevención", icon: "🛡️",
+              text: "Revisar técnica deportiva y equipo (tamaño de grip en raquetas), fortalecimiento de músculos extensores, estiramientos regulares de antebrazo, y pausas activas en trabajos repetitivos." }
+        ]
+    },
+    rotuliana: {
+        title: "Tendinitis Rotuliana",
+        color: "#e040fb",
+        img: "https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=800&q=80",
+        images: [
+            "https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=400&q=80",
+            "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&q=80"
+        ],
+        video: "video.mp4",
+        videoLabel: "Video: Tendinitis Rotuliana",
+        sections: [
+            { type: "normal", title: "¿Qué es?", icon: "🦵",
+              text: "La tendinitis rotuliana (rodilla del saltador) es la inflamación del tendón rotuliano que conecta la rótula con la tibia. Es muy común en deportes con saltos repetitivos como baloncesto, voleibol y atletismo." },
+            { type: "normal", title: "Causas", icon: "🔍",
+              text: "Sobrecarga por saltos repetitivos, desequilibrio muscular entre cuádriceps e isquiotibiales, técnica incorrecta de aterrizaje, superficies duras, y aumento brusco de intensidad o volumen de entrenamiento." },
+            { type: "do", title: "✅ Qué HACER", icon: "",
+              items: ["Aplicar hielo tras la actividad física", "Ejercicios excéntricos de cuádriceps (sentadillas excéntricas)", "Fortalecimiento de isquiotibiales y glúteos", "Uso de rodillera con soporte rotuliano", "Fisioterapia con ultrasonido y electroestimulación", "Modificar volumen e intensidad del entrenamiento"] },
+            { type: "dont", title: "❌ Qué NO HACER", icon: "",
+              items: ["Entrenar con dolor intenso", "Ignorar la técnica de aterrizaje", "Saltar sobre superficies duras sin amortiguación", "Saltar las fases de calentamiento", "Volver al deporte sin rehabilitación completa"] },
+            { type: "normal", title: "Rehabilitación", icon: "🏥",
+              text: "Programa progresivo: fase 1 (descarga y control del dolor), fase 2 (fortalecimiento isométrico y excéntrico), fase 3 (ejercicios pliométricos controlados), fase 4 (readaptación al deporte específico con supervisión)." },
+            { type: "normal", title: "Prevención", icon: "🛡️",
+              text: "Calentamiento específico de rodilla, fortalecimiento equilibrado de musculatura del muslo, mejora de técnica de aterrizaje, uso de calzado adecuado, y progresión gradual en entrenamientos de salto." }
+        ]
+    },
+    fracturas: {
+        title: "Fracturas por Estrés",
+        color: "#00bcd4",
+        img: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&q=80",
+        images: [
+            "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&q=80",
+            "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&q=80"
+        ],
+        video: "video.mp4",
+        videoLabel: "Video: Fracturas por Estrés",
+        sections: [
+            { type: "normal", title: "¿Qué es?", icon: "🦴",
+              text: "Las fracturas por estrés son pequeñas fisuras en el hueso causadas por sobrecarga repetitiva. Son comunes en tibia, metatarsianos y fémur, especialmente en corredores y deportistas de resistencia." },
+            { type: "normal", title: "Síntomas", icon: "⚡",
+              text: "Dolor localizado que empeora con la actividad y mejora con el reposo, hinchazón leve, sensibilidad al tacto en un punto específico del hueso, y en casos avanzados, dolor incluso en reposo." },
+            { type: "do", title: "✅ Qué HACER", icon: "",
+              items: ["Descanso inmediato de la actividad que causa dolor", "Consulta médica para radiografía o resonancia magnética", "Inmovilización con bota ortopédica si es necesario", "Uso de muletas para descargar peso", "Suplementación con calcio y vitamina D", "Rehabilitación gradual con fisioterapeuta"] },
+            { type: "dont", title: "❌ Qué NO HACER", icon: "",
+              items: ["Seguir entrenando con dolor óseo", "Autodiagnosticar como 'solo una contractura'", "Saltarse el reposo óseo (riesgo de fractura completa)", "Volver al deporte antes de la consolidación", "Ignorar factores de riesgo como osteoporosis o amenorrea"] },
+            { type: "normal", title: "Factores de riesgo", icon: "⚠️",
+              text: "Aumento brusco de kilometraje, calzado inadecuado o desgastado, superficies duras, desnutrición (bajo índice de masa ósea), amenorrea en mujeres atletas, y historia previa de fracturas por estrés." },
+            { type: "normal", title: "Prevención", icon: "🛡️",
+              text: "Progresión gradual del entrenamiento (regla del 10%), calzado adecuado renovado cada 600-800 km, variedad de superficies de entrenamiento, nutrición óptima con calcio y vitamina D, y control médico periódico." }
+        ]
+    },
+    prevencion: {
+        title: "Prevención de Lesiones",
+        color: "#00e676",
+        img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80",
+        images: [
+            "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400&q=80",
+            "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80",
+            "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80"
+        ],
+        video: "video.mp4",
+        videoLabel: "Video: Prevención",
+        sections: [
+            { type: "normal", title: "Calentamiento", icon: "🔥",
+              text: "Un calentamiento adecuado aumenta la temperatura corporal, mejora la circulación sanguínea hacia los músculos y eleva la frecuencia cardíaca de forma gradual. Debe incluir ejercicios aeróbicos ligeros, movilidad articular y estiramientos dinámicos específicos del deporte." },
+            { type: "normal", title: "Progresión del entrenamiento", icon: "📈",
+              text: "La progresión gradual es clave para evitar sobrecargas. Aumenta la intensidad, duración y frecuencia del ejercicio de forma progresiva (regla del 10%). La constancia fortalece músculos y articulaciones, haciéndolos menos propensos a lesiones." },
+            { type: "do", title: "✅ Buenas prácticas", icon: "",
+              items: ["Calentar 10-15 minutos antes de cada sesión", "Estirar después del ejercicio (estiramientos estáticos)", "Mantener buena hidratación durante el entrenamiento", "Usar equipamiento adecuado (calzado específico, protectores)", "Incluir entrenamiento de fuerza para equilibrio muscular", "Respetar los días de descanso y recuperación", "Dormir 7-9 horas para regeneración muscular"] },
+            { type: "dont", title: "❌ Errores comunes", icon: "",
+              items: ["Saltarse el calentamiento por falta de tiempo", "Aumentar la carga de entrenamiento de forma brusca", "Entrenar con dolor o fatiga extrema", "Usar calzado inadecuado o desgastado", "Ignorar la técnica correcta de los ejercicios", "Sobrentrenar sin periodos de recuperación activa"] },
+            { type: "normal", title: "Entrenamiento cruzado", icon: "🔄",
+              text: "La variedad en el entrenamiento no solo mantiene las sesiones interesantes, sino que es crucial para el equilibrio muscular. Combina fuerza, cardiovascular, flexibilidad y estabilidad para evitar desequilibrios que conducen a lesiones." },
+            { type: "normal", title: "Señales de alerta", icon: "🚨",
+              text: "Dolor persistente, fatiga extrema, disminución del rendimiento, irritabilidad, problemas de sueño y pérdida de apetito pueden indicar sobreentrenamiento. Escucha a tu cuerpo y consulta a un profesional si los síntomas persisten." }
+        ]
+    }
+};
+
+// ===== RENDER MENU =====
+function renderMenu() {
+    const list = document.getElementById('categoryList');
+    list.innerHTML = '';
+    const items = [
+        { key: 'desgarres', icon: '💪', title: 'Desgarres Musculares', desc: 'Grados, tratamiento y recuperación', color: '#ff5252' },
+        { key: 'esguinces', icon: '🦶', title: 'Esguinces de Tobillo', desc: 'Clasificación y rehabilitación', color: '#448aff' },
+        { key: 'tendinitis', icon: '🦾', title: 'Tendinitis (Codo)', desc: 'Epicondilitis lateral y tratamiento', color: '#ffab00' },
+        { key: 'rotuliana', icon: '🦵', title: 'Tendinitis Rotuliana', desc: 'Rodilla del saltador', color: '#e040fb' },
+        { key: 'fracturas', icon: '🦴', title: 'Fracturas por Estrés', desc: 'Prevención y recuperación ósea', color: '#00bcd4' },
+        { key: 'prevencion', icon: '🛡️', title: 'Prevención General', desc: 'Calentamiento y buenas prácticas', color: '#00e676' }
+    ];
+    items.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'cat-card animate-in';
+        card.style.animationDelay = (i * 0.08) + 's';
+        card.innerHTML = `
+            <div class="cat-icon" style="background:${item.color}20; color:${item.color}">${item.icon}</div>
+            <div class="cat-info">
+                <div class="cat-title">${item.title}</div>
+                <div class="cat-desc">${item.desc}</div>
+            </div>
+            <div class="cat-arrow">›</div>
+        `;
+        card.onclick = () => openLesson(item.key);
+        list.appendChild(card);
+    });
+}
+
+// ===== OPEN LESSON =====
+function openLesson(key) {
+    const lesson = lessons[key];
+    if (!lesson) return;
+
+    document.getElementById('lessonImg').src = lesson.img;
+    const content = document.getElementById('lessonContent');
+    content.innerHTML = '';
+
+    const title = document.createElement('h2');
+    title.textContent = lesson.title;
+    title.style.color = lesson.color;
+    content.appendChild(title);
+
+    const line = document.createElement('div');
+    line.className = 'lesson-line';
+    line.style.background = lesson.color;
+    content.appendChild(line);
+
+    if (lesson.images && lesson.images.length > 0) {
+        const grid = document.createElement('div');
+        grid.className = 'image-grid' + (lesson.images.length === 1 ? ' single' : '');
+        lesson.images.forEach(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = lesson.title;
+            grid.appendChild(img);
+        });
+        content.appendChild(grid);
+    }
+
+    const videoDiv = document.createElement('div');
+    videoDiv.className = 'video-player';
+    videoDiv.innerHTML = `
+        <div class="video-label">${lesson.videoLabel}</div>
+        <video controls poster="${lesson.img}">
+            <source src="${lesson.video}" type="video/mp4">
+            Tu navegador no soporta el formato de video.
+        </video>
+    `;
+    content.appendChild(videoDiv);
+
+    const instruction = document.createElement('div');
+    instruction.className = 'video-instruction';
+    instruction.innerHTML = `
+        <p>📹 <strong>Para agregar tu video:</strong> Guarda tu archivo <code>.mp4</code> en la misma carpeta que este HTML y renómbralo como <code>${lesson.video}</code></p>
+    `;
+    content.appendChild(instruction);
+
+    lesson.sections.forEach((sec, i) => {
+        const card = document.createElement('div');
+        card.className = 'section-card animate-in ' + (sec.type === 'do' ? 'do-card' : sec.type === 'dont' ? 'dont-card' : '');
+        card.style.animationDelay = (i * 0.1) + 's';
+
+        const h3 = document.createElement('h3');
+        h3.innerHTML = sec.icon + ' ' + sec.title;
+        card.appendChild(h3);
+
+        if (sec.text) {
+            const p = document.createElement('div');
+            p.innerHTML = sec.text;
+            p.style.fontSize = '14px';
+            p.style.color = '#b0bec5';
+            p.style.lineHeight = '1.7';
+            card.appendChild(p);
+        }
+
+        if (sec.items) {
+            const ul = document.createElement('ul');
+            sec.items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = '• ' + item;
+                ul.appendChild(li);
+            });
+            card.appendChild(ul);
+        }
+
+        content.appendChild(card);
+    });
+
+    goTo('lesson');
+}
+
+// ===== NAVIGATION =====
+function goTo(screenName) {
+    const screens = ['home', 'menu', 'lesson', 'legal'];
+    const navBar = document.getElementById('navBar');
+
+    screens.forEach(s => {
+        const el = document.getElementById('screen-' + s);
+        if (s === screenName) {
+            el.classList.remove('hidden', 'hidden-left');
+        } else {
+            el.classList.add('hidden');
+        }
+    });
+
+    if (screenName === 'home') {
+        navBar.style.display = 'none';
+    } else {
+        navBar.style.display = 'flex';
+    }
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (screenName === 'menu' || screenName === 'lesson') {
+        document.getElementById('nav-menu').classList.add('active');
+    } else if (screenName === 'legal') {
+        document.getElementById('nav-legal').classList.add('active');
+    }
+}
+
+// ===== CLOCK =====
+function updateClock() {
+    const now = new Date();
+    let hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== DATE =====
+function updateDate() {
+    const now = new Date();
+    const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    document.getElementById('homeDay').textContent = days[now.getDay()].toUpperCase();
+    document.getElementById('homeDate').textContent = `${now.getDate()} de ${months[now.getMonth()]} de ${now.getFullYear()}`;
+}
+updateDate();
+
+// ===== INIT =====
+renderMenu();
+</script>
+</body>
+</html>
